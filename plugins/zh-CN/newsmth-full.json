@@ -5,7 +5,7 @@
   "description_cn": "水木社区自动化 + 导入 + AI 助手三合一",
   "description_en": "Newsmth automation + import + AI assistant all-in-one",
   "type": "community",
-  "version": "1.1.5",
+  "version": "1.1.6",
   "author": "蟹蟹官方",
   "lang": "zh-CN",
   "rule": {
@@ -13,11 +13,11 @@
     "scope": "community",
     "name": "水木社区全能版",
     "description": "水木社区 BBS 论坛",
-    "version": "1.1.5",
+    "version": "1.1.6",
     "author": "蟹蟹官方",
     "homepage": "https://m.newsmth.net",
     "createdAt": "2026-02-23T00:00:00.000Z",
-    "updatedAt": "2026-11-18T00:00:00.000Z",
+    "updatedAt": "2026-12-25T00:00:00.000Z",
     "enabled": true,
     "builtin": false,
     "capabilities": {
@@ -39,6 +39,13 @@
         }
       },
       {
+        "name": "hot",
+        "priority": 15,
+        "conditions": {
+          "urlMatch": "^https?://m\\.newsmth\\.net/hot(?:/.*)?$"
+        }
+      },
+      {
         "name": "board",
         "priority": 20,
         "conditions": {
@@ -56,7 +63,10 @@
           ],
           "urlNotContains": [
             "/post",
-            "/reply"
+            "/reply",
+            "/edit",
+            "/forward",
+            "/delete"
           ]
         }
       },
@@ -64,10 +74,7 @@
         "name": "reply",
         "priority": 40,
         "conditions": {
-          "urlContains": [
-            "/article/",
-            "/reply"
-          ]
+          "urlMatch": "^https?://m\\.newsmth\\.net/article/[^/]+/(?:post|reply|edit)(?:/|$|\\?)"
         }
       },
       {
@@ -90,52 +97,70 @@
     "extractors": {
       "lists": {
         "home": {
-          "container": "ul.slist.sec",
-          "item": "li:not(.f)",
+          "container": "main",
+          "item": "a.row[href^=\"/article/\"]",
           "fields": {
             "title": {
-              "selector": "a[href^=\"/article/\"]",
+              "selector": "strong",
               "transform": "trim"
             },
             "url": {
-              "selector": "a[href^=\"/article/\"]",
+              "selector": ".",
               "attribute": "href"
             },
-            "author": {
-              "selector": "a[href^=\"/user/query/\"]",
+            "replyCount": {
+              "selector": ".meta span.end",
+              "regex": "\\d+"
+            }
+          }
+        },
+        "hot": {
+          "container": "main",
+          "item": "a.row[href^=\"/article/\"]",
+          "fields": {
+            "title": {
+              "selector": "strong",
               "transform": "trim"
+            },
+            "url": {
+              "selector": ".",
+              "attribute": "href"
+            },
+            "replyCount": {
+              "selector": ".meta span.end",
+              "regex": "\\d+"
             }
           }
         },
         "board": {
-          "container": "ul.list.sec",
-          "item": "li",
+          "container": "main",
+          "item": ".board-entry",
           "fields": {
             "title": {
-              "selector": "a[href^=\"/article/\"]",
+              "selector": ".board-title strong",
+              "regex": "^(?:(?:置顶|文摘|保留|编辑历史)\\s*)*(.+)$",
+              "regexGroup": 1,
               "transform": "trim"
             },
             "url": {
-              "selector": "a[href^=\"/article/\"]",
+              "selector": ".board-title",
               "attribute": "href"
             },
             "author": {
-              "selector": "a[href^=\"/user/query/\"]",
+              "selector": ".board-people a.board-person em",
               "transform": "trim"
             },
-            "isTop": {
-              "selector": "a.top",
-              "classCheck": {
-                "has": "top"
-              }
+            "time": {
+              "selector": ".board-people a.board-person span",
+              "transform": "trim"
             },
-            "isRead": {
-              "selector": "a[href^=\"/article/\"]",
-              "styleCheck": {
-                "property": "font-weight",
-                "operator": "lte",
-                "value": 400
-              }
+            "replyCount": {
+              "selector": ".board-title small",
+              "regex": "\\d+"
+            },
+            "isTop": {
+              "selector": ".board-title strong i",
+              "regex": "^置顶$"
             }
           },
           "filters": {
@@ -143,71 +168,71 @@
           }
         },
         "refer": {
-          "container": "ul.list.sec",
-          "item": "li",
+          "container": "main",
+          "item": ".reminder-row",
           "fields": {
             "title": {
-              "selector": "a[href^=\"/refer/\"]",
+              "selector": "a[data-message-index] span",
+              "regex": "^(?:未读)?\\s*(.+)$",
+              "regexGroup": 1,
               "transform": "trim"
             },
             "url": {
-              "selector": "a[href^=\"/refer/\"]",
+              "selector": "a[data-message-index]",
               "attribute": "href"
             },
             "author": {
-              "selector": "a[href^=\"/user/query/\"]",
+              "selector": ".meta a[href^=\"/user/query\"], .meta span:not(.end)",
               "transform": "trim"
             },
-            "isRead": {
-              "selector": ".",
-              "classCheck": {
-                "notHas": "no-read"
-              }
+            "time": {
+              "selector": ".meta .end",
+              "transform": "trim"
             }
           }
         }
       },
       "detail": {
         "title": {
-          "selector": "li.f",
+          "selector": ".heading h1",
           "transform": "trim"
         },
         "author": {
-          "selector": "li:not(.f) a[href^=\"/user/query/\"]",
+          "selector": "main article .byline a[href^=\"/user/query\"], main article .byline > span",
           "transform": "trim"
         },
         "content": {
-          "selector": "li:not(.f) .sp"
+          "selector": "main article .body"
         },
         "time": {
-          "selector": "li:not(.f) .stamp",
-          "regex": "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}"
+          "selector": "main article .byline small",
+          "regex": "\\d{1,2}/\\d{1,2} \\d{2}:\\d{2}"
         },
         "replies": {
-          "container": "ul.list.sec",
-          "item": "li:not(.f)",
+          "container": "main",
+          "item": "article:not(#a0)",
           "fields": {
             "author": {
-              "selector": "a[href^=\"/user/query/\"]",
+              "selector": ".byline a[href^=\"/user/query\"], .byline > span",
               "transform": "trim"
             },
             "content": {
-              "selector": ".sp"
+              "selector": ".body"
             },
             "time": {
-              "selector": ".stamp",
-              "regex": "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}"
+              "selector": ".byline small",
+              "regex": "\\d{1,2}/\\d{1,2} \\d{2}:\\d{2}"
             },
             "floor": {
-              "selector": ".floor",
+              "selector": ".byline small.end",
               "regex": "\\d+"
             }
           }
         }
       },
       "currentUser": {
-        "selector": "a[href=\"/user/logout\"]",
-        "regex": "注销\\(([^)]+)\\)",
+        "selector": "header button.account span",
+        "regex": "^(?!\\s*访客\\s*$)(.+)$",
         "regexGroup": 1,
         "transform": "trim"
       }
@@ -217,22 +242,26 @@
         "selector": "a[href^=\"/article/\"]"
       },
       "clickRefer": {
-        "selector": "a[href^=\"/refer/reply/read\"], a[href^=\"/refer/at/read\"]"
+        "selector": "a[href^=\"/refer/reply/read\"], a[href^=\"/refer/at/read\"], .reminder-row a[data-message-index]"
       },
       "clickExpand": {
-        "selector": "a.plant"
+        "selector": "main a[data-row^=\"expand-\"], main .body-pages button"
       },
       "clickReplyLink": {
-        "selector": "a[href*=\"/post\"]"
+        "selector": "main a[data-row^=\"reply-\"], a[href*=\"/post/\"], a[href*=\"/reply/\"]"
       },
       "reply": {
         "input": {
-          "selector": "textarea[name=\"content\"]",
+          "selector": "form.editor.composer textarea[aria-label=\"正文\"]",
           "type": "textarea"
         },
         "submit": {
-          "selector": "form[action*=\"/post/\"] input[type=\"submit\"], form[action*=\"/post/\"] button[type=\"submit\"]",
+          "selector": "form.editor.composer button:not([type])",
           "waitAfterClick": 2000
+        },
+        "prepare": {
+          "selector": "main .tools button[aria-expanded]",
+          "waitAfterClick": 500
         }
       }
     },
@@ -283,7 +312,10 @@
             }
           },
           {
-            "selector": "a[href=\"/user/logout\"]"
+            "selectorText": {
+              "selector": "header button.account span",
+              "notEquals": "访客"
+            }
           }
         ],
         "urlNotContains": "/user/login"
@@ -295,14 +327,13 @@
       "aiButton": {
         "pageTypes": [
           "article",
-          "reply",
           "refer"
         ],
         "injections": [
           {
-            "targetSelector": "textarea[name=\"content\"]",
+            "targetSelector": "textarea[aria-label=\"正文\"]",
             "position": "before",
-            "inputSelector": "textarea[name=\"content\"]",
+            "inputSelector": "textarea[aria-label=\"正文\"]",
             "inputType": "textarea"
           }
         ]
