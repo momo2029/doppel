@@ -5,7 +5,7 @@
   "description_cn": "水木社区自动化 + 导入 + AI 助手三合一",
   "description_en": "Newsmth automation + import + AI assistant all-in-one",
   "type": "community",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "author": "蟹蟹官方",
   "lang": "zh-CN",
   "rule": {
@@ -13,11 +13,11 @@
     "scope": "community",
     "name": "水木社区全能版",
     "description": "水木社区 BBS 论坛",
-    "version": "1.1.6",
+    "version": "1.1.7",
     "author": "蟹蟹官方",
     "homepage": "https://m.newsmth.net",
     "createdAt": "2026-02-23T00:00:00.000Z",
-    "updatedAt": "2026-12-25T00:00:00.000Z",
+    "updatedAt": "2026-12-25T03:00:00.000Z",
     "enabled": true,
     "builtin": false,
     "capabilities": {
@@ -327,14 +327,49 @@
       "aiButton": {
         "pageTypes": [
           "article",
+          "reply",
           "refer"
         ],
         "injections": [
           {
             "targetSelector": "textarea[aria-label=\"正文\"]",
             "position": "before",
+            "pageTypes": [
+              "article",
+              "refer"
+            ],
             "inputSelector": "textarea[aria-label=\"正文\"]",
             "inputType": "textarea"
+          },
+          {
+            "targetSelector": "form.editor.composer > button:not([type])",
+            "position": "after",
+            "pageTypes": [
+              "reply"
+            ],
+            "urlMatch": "/article/[^/]+/(?:post|reply)/\\d+",
+            "inputSelector": "form.editor.composer textarea[aria-label=\"正文\"]",
+            "inputType": "textarea",
+            "label": "🦀 AI回复",
+            "variant": "inline",
+            "threadContext": {
+              "type": "threadApi",
+              "urlMatch": "/article/(?<board>[^/]+)/(?:post|reply)/(?<id>\\d+)",
+              "singleUrl": "/api/mobile/v1/boards/{board}/reading/{id}?single=true",
+              "threadUrl": "/api/mobile/v1/boards/{board}/reading/{groupId}?p={page}",
+              "postsPath": "posts",
+              "totalPath": "total",
+              "groupIdPath": "group_id",
+              "pageSize": 10,
+              "maxPages": 8,
+              "fields": {
+                "id": "article.id",
+                "author": "article.owner",
+                "title": "article.title",
+                "content": "body",
+                "floor": "floor"
+              }
+            }
           }
         ]
       },
