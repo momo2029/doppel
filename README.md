@@ -20,8 +20,8 @@ Install directly from the Chrome Web Store:
 
 ### Option 2: Manual Installation
 
-Download the latest version from [Releases](https://github.com/momo2029/doppel/releases):
-- **Latest**: [doppel-latest.zip](https://github.com/momo2029/doppel/releases/download/latest/doppel-latest.zip)
+Download the latest version from [releases/](https://github.com/momo2029/doppel/tree/main/releases):
+- **Latest**: [doppel-latest.zip](https://raw.githubusercontent.com/momo2029/doppel/main/releases/doppel-latest.zip)
 
 **Installation Steps:**
 1. Download `doppel-latest.zip`
