@@ -5,21 +5,19 @@
   "description_cn": "水木社区自动化 + 导入 + AI 助手三合一",
   "description_en": "Newsmth automation + import + AI assistant all-in-one",
   "type": "community",
-  "version": "1.1.7",
+  "version": "1.1.8",
   "author": "蟹蟹官方",
   "lang": "zh-CN",
   "rule": {
     "id": "community.newsmth.full",
-    "scope": "community",
     "name": "水木社区全能版",
     "description": "水木社区 BBS 论坛",
-    "version": "1.1.7",
+    "version": "1.1.8",
     "author": "蟹蟹官方",
     "homepage": "https://m.newsmth.net",
     "createdAt": "2026-02-23T00:00:00.000Z",
-    "updatedAt": "2026-12-25T03:00:00.000Z",
+    "updatedAt": "2026-12-25T12:00:00.000Z",
     "enabled": true,
-    "builtin": false,
     "capabilities": {
       "automate": true,
       "import": true,
@@ -27,7 +25,8 @@
     },
     "match": {
       "urlPatterns": [
-        "*://m.newsmth.net/*"
+        "*://m.newsmth.net/*",
+        "*://wap.newsmth.net/*"
       ]
     },
     "pageTypes": [
@@ -381,7 +380,7 @@
           "targetSelector": ".ns-myarticle-count span",
           "position": "after"
         },
-        "buttonText": "导出文章",
+        "buttonText": "导出到蟹蟹",
         "buttonIcon": "📤",
         "dataSource": {
           "type": "api",
@@ -448,6 +447,8 @@
           "startUrl": "https://m.newsmth.net/refer/reply"
         }
       ]
-    }
+    },
+    "scope": "community",
+    "builtin": false
   }
 }
