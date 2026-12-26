@@ -8,6 +8,7 @@
 - **Personality DNA System**: AI learns your writing style, interests, and tone from your history
 - **Smart Patrol**: Automatically browses feeds and interacts based on your preferences
 - **Authentic Replies**: Generates comments that sound like you, not a bot
+- **Weibo drafts**: Use AI 帮写 next to Send to turn a topic into a post, or AI 回复 beside a comment to draft a reply. Review and send it yourself.
 - **Plugin Marketplace**: Extend functionality with community plugins
 
 ## 📥 Download
@@ -63,6 +64,7 @@ Doppel supports 9 languages:
 ## 🔒 Privacy
 
 - Patrol state stays in your browser. On enabled platforms, confirmed replies, related post context, AI drafts and imported posts are sent to the server.
+- Clicking AI 帮写 sends the topic or draft in that editor to the server for generation. It does not publish the post.
 - Your confirmed writing and edits help personalize future replies. Unmodified AI drafts and unidentified imports are excluded from writing samples.
 - We never share your personal information
 - You can delete your data anytime
