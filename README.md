@@ -62,8 +62,8 @@ Doppel supports 9 languages:
 
 ## 🔒 Privacy
 
-- Your data stays local in your browser
-- AI processing happens on our secure servers
+- Patrol state stays in your browser. On enabled platforms, confirmed replies, related post context, AI drafts and imported posts are sent to the server.
+- Your confirmed writing and edits help personalize future replies. Unmodified AI drafts and unidentified imports are excluded from writing samples.
 - We never share your personal information
 - You can delete your data anytime
 
