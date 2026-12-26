@@ -5,10 +5,19 @@
   "description_cn": "微博自动化 + 导入 + AI 助手三合一",
   "description_en": "微博 automation + import + AI assistant all-in-one",
   "type": "community",
-  "version": "1.0.0",
+  "version": "1.0.5",
   "author": "蟹蟹官方",
   "lang": "zh-CN",
   "rule": {
+    "id": "weibo",
+    "name": "微博全能版",
+    "description": "新浪微博 PC 版",
+    "version": "1.0.5",
+    "author": "蟹蟹官方",
+    "homepage": "https://weibo.com",
+    "createdAt": "2026-02-23T00:00:00.000Z",
+    "updatedAt": "2026-12-26T00:00:00.000Z",
+    "enabled": false,
     "capabilities": {
       "automate": true,
       "import": true,
@@ -25,7 +34,14 @@
         "name": "home",
         "priority": 10,
         "conditions": {
-          "urlMatch": "^https?://(www\\.)?weibo\\.com/?$"
+          "urlMatch": "^https?://(www\\.)?weibo\\.com/?(?:[?#].*)?$"
+        }
+      },
+      {
+        "name": "editor",
+        "priority": 1,
+        "conditions": {
+          "selector": ".wbpro-form textarea"
         }
       },
       {
@@ -135,8 +151,13 @@
           "transform": "trim"
         },
         "author": {
-          "selector": "[class*='_name_']",
+          "selector": "[class*='_name_'], a[class*='_link_'][class*='_bolder_']",
           "transform": "trim"
+        },
+        "url": {
+          "selector": "a[class*='_time_'][href]",
+          "attribute": "href",
+          "transform": "absoluteUrl"
         },
         "content": {
           "selector": "[class*='_wbtext_']"
@@ -170,11 +191,11 @@
       },
       "reply": {
         "input": {
-          "selector": ".wbpro-form textarea",
+          "selector": "article .wbpro-form textarea",
           "type": "textarea"
         },
         "submit": {
-          "selector": "button.woo-button-main.woo-button-primary",
+          "selector": "article button.woo-button-primary",
           "waitAfterClick": 2000
         }
       },
@@ -192,28 +213,35 @@
         "maxLength": 2000
       }
     },
-    "onboarding": {
-      "startUrl": "https://weibo.com",
-      "loginCheck": {
-        "selector": ".woo-avatar-img[alt]",
-        "urlNotContains": "/login"
-      },
-      "loginUrl": "https://weibo.com/login.php",
-      "loginHint": "请先登录微博账号"
-    },
     "uiInjection": {
-      "aiButton": {
+      "editorButtons": {
         "pageTypes": [
           "home",
           "detail",
           "hot",
-          "profile"
+          "profile",
+          "atme",
+          "editor"
         ],
         "injections": [
           {
-            "targetSelector": "button.woo-button-primary.woo-button-m.disabled",
+            "label": "AI 回复",
+            "variant": "compact",
+            "contextSelector": "article",
+            "targetSelector": "article button.woo-button-primary",
+            "targetText": "评论|回复|发送",
             "position": "before",
-            "inputSelector": "textarea",
+            "inputSelector": ".wbpro-form textarea",
+            "inputType": "textarea"
+          },
+          {
+            "label": "AI 帮写",
+            "variant": "compact",
+            "intent": "post",
+            "targetSelector": ".woo-box-flex > :has(> button.woo-button-primary):not(article *)",
+            "targetText": "发送|发布|发微博",
+            "position": "before",
+            "inputSelector": ".wbpro-form textarea[placeholder*='新鲜事'], [class*='_publishCard_'] .wbpro-form textarea, [class*='_publishBox_'] .wbpro-form textarea",
             "inputType": "textarea"
           }
         ]
@@ -257,6 +285,15 @@
         }
       }
     },
+    "onboarding": {
+      "startUrl": "https://weibo.com",
+      "loginCheck": {
+        "selector": ".woo-avatar-img[alt]",
+        "urlNotContains": "/login"
+      },
+      "loginUrl": "https://weibo.com/login.php",
+      "loginHint": "请先登录微博账号"
+    },
     "options": {
       "supportedActions": [
         "reply",
@@ -293,6 +330,8 @@
           "startUrl": "https://weibo.com/at/weibo"
         }
       ]
-    }
+    },
+    "scope": "community",
+    "builtin": false
   }
 }
