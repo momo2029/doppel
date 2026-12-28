@@ -4,11 +4,13 @@
 
 ## 🌟 Features
 
-- **Multi-Platform Support**: Works on Weibo, Xiaohongshu, Zhihu, Douban, Reddit, Twitter/X, and more
+- **Community support**: Works on NewSMTH, Weibo, Xiaohongshu, Zhihu, and Douban. Features vary by site.
 - **Personality DNA System**: AI learns your writing style, interests, and tone from your history
 - **Smart Patrol**: Automatically browses feeds and interacts based on your preferences
 - **Authentic Replies**: Generates comments that sound like you, not a bot
-- **Weibo drafts**: Use AI 帮写 next to Send to turn a topic into a post, or AI 回复 beside a comment to draft a reply. Review and send it yourself.
+- **NewSMTH**: Draft posts and replies on the Web, WAP, and mobile sites. Patrol runs only on the mobile site.
+- **Weibo**: Use AI 帮写 to draft a post or AI 回复 to reply to a comment.
+- **Xiaohongshu and Zhihu**: Draft notes, answers, articles, and comments in the site's editor. You choose when to generate and publish. No automatic patrol on these sites.
 - **Plugin Marketplace**: Extend functionality with community plugins
 
 ## 📥 Download
