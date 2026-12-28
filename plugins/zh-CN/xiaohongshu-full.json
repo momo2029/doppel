@@ -2,22 +2,32 @@
   "id": "xiaohongshu-full",
   "name_cn": "小红书全能版",
   "name_en": "小红书 Full Suite",
-  "description_cn": "小红书自动化 + 导入 + AI 助手三合一",
-  "description_en": "小红书 automation + import + AI assistant all-in-one",
+  "description_cn": "手动生成评论和笔记草稿，可导入当前页本人笔记。不自动浏览、互动或发布。",
+  "description_en": "Draft comments and notes on demand and import your own notes on the current page. No automatic browsing, interactions or publishing.",
   "type": "community",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "蟹蟹官方",
   "lang": "zh-CN",
   "rule": {
+    "id": "xiaohongshu",
+    "name": "小红书全能版",
+    "description": "点击生成评论和笔记草稿，手动导入本页本人笔记。不自动浏览、互动或发布。",
+    "version": "1.1.0",
+    "author": "蟹蟹官方",
+    "homepage": "https://www.xiaohongshu.com",
+    "createdAt": "2026-02-23T00:00:00.000Z",
+    "updatedAt": "2026-12-28T00:00:00.000Z",
+    "enabled": false,
     "capabilities": {
-      "automate": true,
+      "automate": false,
       "import": true,
       "compose": true
     },
     "match": {
       "urlPatterns": [
         "*://www.xiaohongshu.com/*",
-        "*://xiaohongshu.com/*"
+        "*://xiaohongshu.com/*",
+        "https://creator.xiaohongshu.com/*"
       ]
     },
     "pageTypes": [
@@ -25,24 +35,14 @@
         "name": "home",
         "priority": 10,
         "conditions": {
-          "urlMatch": "^https?://(www\\.)?xiaohongshu\\.com/(explore)?$"
+          "urlMatch": "^https?://(?:www\\.)?xiaohongshu\\.com/(?:explore/?)?(?:[?#]|$)"
         }
       },
       {
         "name": "detail",
         "priority": 30,
         "conditions": {
-          "or": [
-            {
-              "urlMatch": "/explore/[a-z0-9]+(\\?|$)"
-            },
-            {
-              "hashContains": "#/note/"
-            },
-            {
-              "selector": ".note-detail-mask, .note-scroller"
-            }
-          ]
+          "selector": ".note-container .engage-bar .content-edit [contenteditable=\"true\"]"
         }
       },
       {
@@ -62,12 +62,20 @@
             "/user/profile/"
           ]
         }
+      },
+      {
+        "name": "compose",
+        "priority": 40,
+        "conditions": {
+          "urlMatch": "^https://creator\\.xiaohongshu\\.com/publish/publish/?(?:[?#]|$)",
+          "selector": ".edit-container .tiptap-container .ProseMirror[contenteditable=\"true\"]"
+        }
       }
     ],
     "extractors": {
       "lists": {
         "home": {
-          "container": ".feeds-page, .explore-feed",
+          "container": ".feeds-container, .feeds-page, .explore-feed",
           "item": "section.note-item",
           "fields": {
             "title": {
@@ -92,15 +100,15 @@
       },
       "detail": {
         "title": {
-          "selector": "#detail-desc .note-text, .note-content .desc .note-text",
+          "selector": "#detail-title, .note-content .title",
           "transform": "trim"
         },
         "author": {
-          "selector": ".author-container .username, .note-scroller .author-wrapper .username",
+          "selector": ".author-container .username, .author-wrapper .username",
           "transform": "trim"
         },
         "content": {
-          "selector": "#detail-desc .note-text, .note-content .desc .note-text"
+          "selector": "#detail-desc, .note-content .desc"
         },
         "likes": {
           "selector": ".engage-bar .like-wrapper .count, .note-scroller .like-wrapper .count",
@@ -121,76 +129,10 @@
         "isCollected": {
           "selector": ".engage-bar .collect-wrapper.collected, .engage-bar .collect-icon.active",
           "transform": "exists"
-        },
-        "replies": {
-          "container": ".comments-container",
-          "item": ".parent-comment .comment-item:not(.comment-item-sub)",
-          "fields": {
-            "author": {
-              "selector": ".author-wrapper .name",
-              "transform": "trim"
-            },
-            "content": {
-              "selector": ".content .note-text"
-            },
-            "likes": {
-              "selector": ".like-wrapper .count",
-              "transform": "parseCount"
-            },
-            "isLiked": {
-              "selector": ".like-wrapper.liked",
-              "transform": "exists"
-            }
-          }
-        }
-      },
-      "currentUser": {
-        "selector": ".user-info .name, .sidebar-user .name",
-        "transform": "trim"
-      }
-    },
-    "actions": {
-      "clickPost": {
-        "selector": "section.note-item a.cover"
-      },
-      "reply": {
-        "input": {
-          "selector": "#content-textarea",
-          "type": "contenteditable"
-        },
-        "submit": {
-          "selector": ".input-box .submit-btn, .comment-input .submit, button.submit",
-          "fallback": "enter",
-          "waitAfterClick": 2000
-        }
-      },
-      "like": {
-        "selector": ".engage-bar .like-wrapper, .note-scroller .like-wrapper",
-        "activeSelector": ".like-wrapper.liked, .like-icon.active",
-        "waitAfterClick": 500
-      },
-      "likeComment": {
-        "selector": ".comment-item .like-wrapper, .comment-item .like",
-        "activeSelector": ".like-icon.active",
-        "waitAfterClick": 500
-      },
-      "collect": {
-        "selector": ".engage-bar .collect-wrapper, .note-scroller .collect-wrapper",
-        "activeSelector": ".collect-wrapper.collected, .collect-icon.active",
-        "waitAfterClick": 500
-      },
-      "follow": {
-        "selector": ".note-detail-follow-btn:not(.followed), .author-container .follow-btn:not(.followed)",
-        "waitAfterClick": 1000
-      },
-      "closeDetail": {
-        "selector": ".note-detail-mask .close-circle, .close-btn",
-        "fallback": {
-          "selector": ".note-detail-mask",
-          "action": "click"
         }
       }
     },
+    "actions": {},
     "contentProcessing": {
       "cleanup": {
         "removeSelectors": [
@@ -207,26 +149,43 @@
         }
       }
     },
-    "onboarding": {
-      "startUrl": "https://www.xiaohongshu.com/explore",
-      "loginCheck": {
-        "selector": ".user-info .name, .sidebar-user .name",
-        "urlNotContains": "/login"
-      },
-      "loginUrl": "https://www.xiaohongshu.com/login",
-      "loginHint": "请先登录小红书账号"
-    },
     "uiInjection": {
-      "aiButton": {
+      "editorButtons": {
         "pageTypes": [
-          "detail"
+          "detail",
+          "compose"
         ],
         "injections": [
           {
-            "targetSelector": ".engage-bar .right-btn-area",
-            "position": "prepend",
-            "inputSelector": "#content-textarea",
-            "inputType": "contenteditable"
+            "pageTypes": [
+              "detail"
+            ],
+            "targetSelector": ".note-container .engage-bar .input-box > .content-edit",
+            "position": "after",
+            "contextSelector": ".note-container",
+            "variant": "compact",
+            "label": "AI 回复",
+            "inputSelector": "#content-textarea[contenteditable=\"true\"], .content-input[contenteditable=\"true\"]",
+            "inputType": "contenteditable",
+            "replyTarget": {
+              "container": ".engage-bar .reply-content",
+              "author": ".reply",
+              "content": ".content"
+            }
+          },
+          {
+            "pageTypes": [
+              "compose"
+            ],
+            "targetSelector": ".edit-container:has(input[placeholder*=\"标题\"]) .bottom-wrapper .btns:has(#emoticonsBtn)",
+            "position": "append",
+            "contextSelector": ".edit-container",
+            "variant": "compact",
+            "intent": "post",
+            "label": "AI 帮写",
+            "inputSelector": ".tiptap-container .ProseMirror[contenteditable=\"true\"]",
+            "subjectSelector": "input[placeholder*=\"标题\"]",
+            "inputType": "prosemirror"
           }
         ]
       },
@@ -238,17 +197,16 @@
           "targetSelector": ".user-info, .user-detail",
           "position": "after"
         },
-        "buttonText": "导出笔记",
-        "buttonIcon": "📤",
+        "buttonText": "导入本页笔记",
         "dataSource": {
-          "listSelector": ".feeds-page, .user-notes",
+          "listSelector": ".user-page .feeds-container, .user-notes .feeds-container, .user-notes, #userPostedFeeds",
           "itemSelector": "section.note-item",
           "fields": {
             "title": {
               "selector": ".title"
             },
             "content": {
-              "selector": ".desc, .note-text"
+              "selector": ".desc, .note-text, .footer .title"
             },
             "time": {
               "selector": ".date, .time",
@@ -256,28 +214,33 @@
             },
             "url": {
               "selector": "a.cover",
-              "attribute": "href"
+              "attribute": "href",
+              "regex": "^([^?#]+)",
+              "transform": "absoluteUrl"
             }
-          },
-          "pagination": {
-            "type": "scroll",
-            "scrollDelay": 2000,
-            "maxPages": 20
           }
         },
         "exportTo": {
           "api": "/api/memory/import",
           "platform": "xiaohongshu"
+        },
+        "showCondition": {
+          "selector": ".user-info .edit-btn, .user-info .edit-profile, .user-info .edit-profile-btn, .user-page .edit-btn",
+          "exists": true
         }
       }
     },
+    "onboarding": {
+      "startUrl": "https://www.xiaohongshu.com/explore",
+      "loginCheck": {
+        "selector": ".user.side-bar-component a[href*=\"/user/profile/\"], .sidebar-user a[href*=\"/user/profile/\"]",
+        "urlNotContains": "/login"
+      },
+      "loginUrl": "https://www.xiaohongshu.com/login",
+      "loginHint": "请先登录小红书账号"
+    },
     "options": {
-      "supportedActions": [
-        "reply",
-        "like",
-        "collect",
-        "follow"
-      ],
+      "supportedActions": [],
       "delays": {
         "afterPageLoad": [
           3000,
@@ -291,49 +254,9 @@
           2000,
           4000
         ]
-      },
-      "patrolModes": [
-        {
-          "value": "home",
-          "label": "首页推荐",
-          "startUrl": "https://www.xiaohongshu.com/explore"
-        },
-        {
-          "value": "movie_tv",
-          "label": "影视",
-          "startUrl": "https://www.xiaohongshu.com/explore?channel_id=homefeed.movie_and_tv_v3"
-        },
-        {
-          "value": "food",
-          "label": "美食",
-          "startUrl": "https://www.xiaohongshu.com/explore?channel_id=homefeed.food_v3"
-        },
-        {
-          "value": "travel",
-          "label": "旅行",
-          "startUrl": "https://www.xiaohongshu.com/explore?channel_id=homefeed.travel_v3"
-        },
-        {
-          "value": "fashion",
-          "label": "穿搭",
-          "startUrl": "https://www.xiaohongshu.com/explore?channel_id=homefeed.fashion_v3"
-        },
-        {
-          "value": "fitness",
-          "label": "健身",
-          "startUrl": "https://www.xiaohongshu.com/explore?channel_id=homefeed.fitness_v3"
-        },
-        {
-          "value": "cosmetics",
-          "label": "彩妆",
-          "startUrl": "https://www.xiaohongshu.com/explore?channel_id=homefeed.cosmetics_v3"
-        },
-        {
-          "value": "digital",
-          "label": "数码",
-          "startUrl": "https://www.xiaohongshu.com/explore?channel_id=homefeed.digital_v3"
-        }
-      ]
-    }
+      }
+    },
+    "scope": "community",
+    "builtin": false
   }
 }

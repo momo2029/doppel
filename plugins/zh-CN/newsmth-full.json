@@ -2,21 +2,21 @@
   "id": "newsmth-full",
   "name_cn": "水木社区全能版",
   "name_en": "Newsmth Full Suite",
-  "description_cn": "水木社区自动化 + 导入 + AI 助手三合一",
-  "description_en": "Newsmth automation + import + AI assistant all-in-one",
+  "description_cn": "M 版、WAP 版和 Web 版均可 AI 回复、帮写新帖；巡逻使用 M 版，历史导入使用 WAP 版。",
+  "description_en": "Draft replies and posts on mobile, WAP and desktop. Patrol on mobile and import history via WAP.",
   "type": "community",
-  "version": "1.1.8",
+  "version": "1.2.0",
   "author": "蟹蟹官方",
   "lang": "zh-CN",
   "rule": {
     "id": "community.newsmth.full",
     "name": "水木社区全能版",
-    "description": "水木社区 BBS 论坛",
-    "version": "1.1.8",
+    "description": "水木社区三端 AI 回复与发帖帮写，M 版巡逻，WAP 版导入历史",
+    "version": "1.2.0",
     "author": "蟹蟹官方",
     "homepage": "https://m.newsmth.net",
     "createdAt": "2026-02-23T00:00:00.000Z",
-    "updatedAt": "2026-12-25T12:00:00.000Z",
+    "updatedAt": "2026-12-28T00:00:00.000Z",
     "enabled": true,
     "capabilities": {
       "automate": true,
@@ -26,7 +26,8 @@
     "match": {
       "urlPatterns": [
         "*://m.newsmth.net/*",
-        "*://wap.newsmth.net/*"
+        "*://wap.newsmth.net/*",
+        "*://www.newsmth.net/nForum/*"
       ]
     },
     "pageTypes": [
@@ -90,6 +91,48 @@
         "priority": 60,
         "conditions": {
           "urlMatch": "wap\\.newsmth\\.net/myArticle"
+        }
+      },
+      {
+        "name": "mobilePost",
+        "priority": 70,
+        "conditions": {
+          "urlMatch": "^https?://m\\.newsmth\\.net/article/[^/]+/post/?(?:[?#]|$)"
+        }
+      },
+      {
+        "name": "wapPost",
+        "priority": 70,
+        "conditions": {
+          "urlMatch": "^https?://wap\\.newsmth\\.net/post/?(?![^#]*[?&]id=)(?:[?#]|$)"
+        }
+      },
+      {
+        "name": "wapReply",
+        "priority": 70,
+        "conditions": {
+          "urlMatch": "^https?://wap\\.newsmth\\.net/(?:article/\\d+|mention|notification|comment)/?(?:[?#]|$)"
+        }
+      },
+      {
+        "name": "webArticle",
+        "priority": 70,
+        "conditions": {
+          "urlMatch": "^https?://www\\.newsmth\\.net/nForum/(?:[^#]*#!\\/?)?article/[\\w.-]+/\\d+/?(?:(?:\\?|%3[fF])|#|$)"
+        }
+      },
+      {
+        "name": "webReply",
+        "priority": 70,
+        "conditions": {
+          "urlMatch": "^https?://www\\.newsmth\\.net/nForum/(?:[^#]*#!\\/?)?article/[\\w.-]+/post(?:/[1-9]\\d*/?(?:(?:\\?|%3[fF])|#|$)|/?(?:\\?|%3[fF])(?:[^&#]*&)*id=[1-9]\\d*(?:&|#|$))"
+        }
+      },
+      {
+        "name": "webPost",
+        "priority": 70,
+        "conditions": {
+          "urlMatch": "^https?://www\\.newsmth\\.net/nForum/(?:[^#]*#!\\/?)?article/[\\w.-]+/post(?:/0)?/?(?!(?:\\?|%3[fF])(?:[^&#]*&)*id=[1-9])(?:(?:\\?|%3[fF])|#|$)"
         }
       }
     ],
@@ -169,6 +212,7 @@
         "refer": {
           "container": "main",
           "item": ".reminder-row",
+          "emptyText": "^(?:暂无(?:新)?(?:消息|提醒|回复|通知)|没有(?:新的?)?(?:消息|提醒|回复|通知))[。！!]?$",
           "fields": {
             "title": {
               "selector": "a[data-message-index] span",
@@ -250,6 +294,22 @@
         "selector": "main a[data-row^=\"reply-\"], a[href*=\"/post/\"], a[href*=\"/reply/\"]"
       },
       "reply": {
+        "receipt": {
+          "type": "linkedPublication",
+          "origin": "https://m.newsmth.net",
+          "selector": "a.row[href]",
+          "pagePattern": "^(?<section>/article/[^/]+/)(?:(?:post|reply)/[1-9]\\d*|(?<thread>[1-9]\\d*))$",
+          "singlePattern": "^(?<section>/article/[^/]+/)single/(?<reply>[1-9]\\d*)/0$",
+          "threadPattern": "^(?<section>/article/[^/]+/)(?<thread>[1-9]\\d*)\\?s=(?<reply>[1-9]\\d*)$"
+        },
+        "patrol": {
+          "accountCookie": "main[UTMPUSERID]",
+          "target": "main article#a0",
+          "modes": [
+            "global-random",
+            "current-board"
+          ]
+        },
         "input": {
           "selector": "form.editor.composer textarea[aria-label=\"正文\"]",
           "type": "textarea"
@@ -409,6 +469,117 @@
           "api": "/api/dna/memory/import",
           "platform": "newsmth"
         }
+      },
+      "forumButtons": {
+        "pageTypes": [
+          "mobilePost",
+          "wapPost",
+          "wapReply",
+          "webArticle",
+          "webReply",
+          "webPost"
+        ],
+        "injections": [
+          {
+            "pageTypes": [
+              "mobilePost"
+            ],
+            "targetSelector": "form.editor.composer > button:is(:not([type]),[type=\"submit\"])",
+            "position": "before",
+            "variant": "compact",
+            "contextSelector": "form.editor.composer",
+            "inputSelector": "textarea[aria-label=\"正文\"]",
+            "inputType": "textarea",
+            "label": "AI 帮写",
+            "intent": "post",
+            "subjectSelector": "input[aria-label=\"标题\"]"
+          },
+          {
+            "pageTypes": [
+              "wapPost"
+            ],
+            "targetSelector": ".ns-post:has(.ns-post-btn__draft) .ns-body",
+            "position": "before",
+            "variant": "compact",
+            "contextSelector": ".ns-post",
+            "inputSelector": ".ns-body textarea",
+            "inputType": "textarea",
+            "label": "AI 帮写",
+            "intent": "post",
+            "subjectSelector": "input[placeholder*=\"标题\"]"
+          },
+          {
+            "pageTypes": [
+              "webPost"
+            ],
+            "targetSelector": "#post_form:not(:has(input[name=\"id\"]:not([value=\"0\"],[value=\"\"]))) input[type=\"submit\"]",
+            "position": "before",
+            "variant": "compact",
+            "contextSelector": "#post_form",
+            "inputSelector": "#post_content",
+            "inputType": "textarea",
+            "label": "AI 帮写",
+            "intent": "post",
+            "subjectSelector": "#post_subject"
+          },
+          {
+            "pageTypes": [
+              "wapReply"
+            ],
+            "targetSelector": ".ns-reply-dialog .ns-reply-btns > .ns-reply-btn:last-child",
+            "position": "before",
+            "variant": "compact",
+            "contextSelector": ".ns-reply-dialog",
+            "inputSelector": ".reply-content[contenteditable=\"true\"]",
+            "inputType": "paragraphs",
+            "label": "AI 回复",
+            "forumContext": {
+              "quote": true,
+              "title": ".ns-article-content .article-title",
+              "author": ".ns-article-content .article-user-name span",
+              "content": ".ns-article-content .ns-article-pre-content",
+              "floors": {
+                "item": ".ns-reply__floor, .ns-article-content",
+                "author": ".ns-reply__account-name span, .article-user-name span",
+                "content": ".ns-reply__content-text, .ns-article-pre-content"
+              }
+            }
+          },
+          {
+            "pageTypes": [
+              "webArticle"
+            ],
+            "targetSelector": "#quick_post input[type=\"submit\"], #quick_post button[type=\"submit\"]",
+            "position": "before",
+            "variant": "compact",
+            "contextSelector": "#quick_post",
+            "inputSelector": "#quick_text, textarea[name=\"content\"]",
+            "inputType": "textarea",
+            "label": "AI 回复",
+            "forumContext": {
+              "title": "#a_share[_c]",
+              "author": "a[name=\"a0\"] + .a-wrap .article .a-head .a-u-name a",
+              "content": "a[name=\"a0\"] + .a-wrap .article .a-content p",
+              "articleLink": "#a_share[_u]"
+            }
+          },
+          {
+            "pageTypes": [
+              "webReply"
+            ],
+            "targetSelector": "#post_form input[type=\"submit\"]",
+            "position": "before",
+            "variant": "compact",
+            "contextSelector": "#post_form",
+            "inputSelector": "#post_content",
+            "inputType": "textarea",
+            "label": "AI 回复",
+            "forumContext": {
+              "quote": true,
+              "title": "#post_subject"
+            }
+          }
+        ]
       }
     },
     "options": {
