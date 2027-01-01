@@ -2,21 +2,21 @@
   "id": "zhihu-full",
   "name_cn": "知乎全能版",
   "name_en": "知乎 Full Suite",
-  "description_cn": "手动起草知乎回答、专栏文章和评论，导入本页本人回答。不自动浏览、互动或发布。",
-  "description_en": "Draft answers, articles and comments on demand. Import your own answers from the current page. No automatic browsing, interactions or publishing.",
+  "description_cn": "手动起草知乎想法、回答、专栏文章和评论，导入本页本人回答。不自动浏览、互动或发布。",
+  "description_en": "Draft posts, answers, articles and comments on demand. Import your own answers from the current page. No automatic browsing, interactions or publishing.",
   "type": "community",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "author": "蟹蟹官方",
   "lang": "zh-CN",
   "rule": {
     "id": "zhihu",
     "name": "知乎全能版",
-    "description": "手动起草知乎回答、专栏文章和评论，导入本页本人回答。不自动浏览、互动或发布。",
-    "version": "1.1.1",
+    "description": "手动起草知乎想法、回答、专栏文章和评论，导入本页本人回答。不自动浏览、互动或发布。",
+    "version": "1.2.0",
     "author": "蟹蟹官方",
     "homepage": "https://www.zhihu.com",
     "createdAt": "2026-02-23T00:00:00.000Z",
-    "updatedAt": "2026-12-28T00:00:00.000Z",
+    "updatedAt": "2026-12-30T00:00:00.000Z",
     "enabled": false,
     "capabilities": {
       "automate": false,
@@ -31,6 +31,13 @@
       ]
     },
     "pageTypes": [
+      {
+        "name": "home",
+        "priority": 30,
+        "conditions": {
+          "urlMatch": "^https://(?:www\\.)?zhihu\\.com/(?:follow/?|hot/?)?(?:[?#]|$)"
+        }
+      },
       {
         "name": "question",
         "priority": 30,
@@ -75,7 +82,7 @@
           "transform": "trim"
         },
         "url": {
-          "selector": ":scope > meta[itemprop=\"url\"][content*=\"/answer/\"]",
+          "selector": ":scope > meta[itemprop=\"url\"]:is([content*=\"/answer/\"], [content*=\"zhuanlan.zhihu.com/p/\"])",
           "attribute": "content"
         }
       }
@@ -93,6 +100,7 @@
     "uiInjection": {
       "editorButtons": {
         "pageTypes": [
+          "home",
           "question",
           "article",
           "write"
@@ -100,14 +108,31 @@
         "injections": [
           {
             "pageTypes": [
+              "home"
+            ],
+            "intent": "post",
+            "postKind": "pin",
+            "targetSelector": ".WriteArea .WritePinToolbar-RightGroup button.Button--blue",
+            "targetText": "发布|发想法",
+            "position": "before",
+            "contextSelector": ".WriteArea",
+            "inputSelector": ".WritePinV2-Form .EditorArea .public-DraftEditor-content[contenteditable=\"true\"]",
+            "subjectSelector": ".WritePinV2-Form .TitleArea textarea",
+            "inputType": "draftjs",
+            "variant": "compact",
+            "label": "AI 帮写"
+          },
+          {
+            "pageTypes": [
+              "home",
               "question",
               "article"
             ],
-            "targetSelector": ".Comments-container div:has(> div > div > .InputLike.Editable)",
-            "contextSelector": ".AnswerItem, .Post-content",
+            "targetSelector": ".Comments-container div:has(> div > div > .InputLike.Editable) button.Button--blue",
+            "contextSelector": ".AnswerItem, .ArticleItem, .Post-content",
             "inputSelector": ".public-DraftEditor-content[contenteditable=\"true\"]",
             "inputType": "draftjs",
-            "position": "after",
+            "position": "before",
             "label": "AI 回复",
             "variant": "compact",
             "replyTarget": {
@@ -115,7 +140,8 @@
               "closest": true,
               "author": "a[href*=\"/people/\"]:not(:has(img)), a[href*=\"/org/\"]:not(:has(img))",
               "content": ".CommentContent"
-            }
+            },
+            "targetText": "发布|回复|发送|评论"
           },
           {
             "intent": "post",
@@ -149,13 +175,14 @@
           },
           {
             "pageTypes": [
+              "home",
               "question"
             ],
-            "targetSelector": ".CommentListModal div:has(> div > div > .InputLike.Editable)",
+            "targetSelector": ".CommentListModal div:has(> div > div > .InputLike.Editable) button.Button--blue",
             "contextSelector": ".CommentListModal",
             "inputSelector": ".public-DraftEditor-content[contenteditable=\"true\"]",
             "inputType": "draftjs",
-            "position": "after",
+            "position": "before",
             "label": "AI 回复",
             "variant": "compact",
             "replyTarget": {
@@ -164,7 +191,8 @@
               "author": "a[href*=\"/people/\"]:not(:has(img)), a[href*=\"/org/\"]:not(:has(img))",
               "content": ".CommentContent"
             },
-            "sourceSelector": ".AnswerItem:has(.ContentItem-actions--hotCommentExpanded):not(:has(.Comments-container))"
+            "sourceSelector": ":is(.AnswerItem, .ArticleItem):has(.ContentItem-actions--hotCommentExpanded):not(:has(.Comments-container))",
+            "targetText": "发布|回复|发送|评论"
           }
         ]
       },
